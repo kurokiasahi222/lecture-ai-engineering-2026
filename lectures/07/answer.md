@@ -5,19 +5,89 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+```text
+Plan: 36 to add, 0 to change, 0 to destroy.
+```
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+  # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
 - STEP 4 の apply の最後の行：
 - STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
 ```text
-
+Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+cloudfront_distribution_id = "E2JPHYRA98QDVA"
+```
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+```
+HTTP/2 401 
+content-type: application/json
+content-length: 26
+date: Sun, 06 Dec 2026 07:50:25 GMT
+x-amz-apigw-id: H9AGTFr0IAMEJkA=
+x-amzn-requestid: f5030319-e573-43a7-b720-44f924ec2c19
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token
+x-amzn-errortype: UnauthorizedException
+x-cache: Error from cloudfront
+via: 1.1 f377baee3d93131dd0faf63a8b45e82e.cloudfront.net (CloudFront)
+x-amz-cf-pop: NRT12-P6
+x-amz-cf-id: 6rGD_UioOXkVfU5avlvDNGAQ2QGe2WNq6r3QVVl0YCOdlS6MjXNiLA==
+{"message":"Unauthorized"}%   
+```
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+```
+2026-12-06T07:48:54.046000+00:00 2026/12/06/[$LATEST]eb09aff714654539b0c6305eb51a6d84 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T07:48:55.207000+00:00 2026/12/06/[$LATEST]eb09aff714654539b0c6305eb51a6d84 Bedrock response: {"output": {"message": {"content": [{"text": "Hello! How can I assist you today? If you have any questions or need information on a particular topic, feel free to let me know. Whether it's about science, technology, history, or something else, I'm here to help. If you're just saying hi, I'm here to chat and engage in a friendly conversation. What would you like to talk about?"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 1, "outputTokens": 81, "totalTokens": 82, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T07:48:55.227000+00:00 2026/12/06/[$LATEST]eb09aff714654539b0c6305eb51a6d84 REPORT RequestId: 688f7bd3-1765-4105-b2b7-be64e8455cc2    Duration: 2963.77 ms    Billed Duration: 3312 ms        Memory Size: 128 MB      Max Memory Used: 90 MB  Init Duration: 347.27 ms
 ```
 
 - 気づき・疑問：
